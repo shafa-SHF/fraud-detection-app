@@ -1,0 +1,42 @@
+# Python bytecode & caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Environment & secrets
+.env
+.env.*
+
+# Local SQLite audit databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Temporary downloads & Office lock files
+*.crdownload
+~$*
+
+# Extra local academic / assignment files (kept locally, excluded from GitHub)
+big_data_final_project (1).ipynb
+final big data project.pptx
+paysim.docx
+report group work (1).pdf
+
+# Large CSV datasets (> 5 MB, e.g., full PaySim logs) & generated exports
+# Keep small sample CSVs explicitly tracked via negation rules below
+*.csv
+!sample*.csv
+!*_sample.csv
+
+# Explicitly keep trained model artifacts tracked
+!fraud_model.joblib
+!encoder.joblib

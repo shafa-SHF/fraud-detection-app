@@ -1,0 +1,1848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PayGuard Risk Center — Mobile Money Fraud Protection</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    body {
+      font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    }
+    .field-flash {
+      animation: flashHighlight 0.65s ease-out;
+    }
+    @keyframes flashHighlight {
+      0% {
+        box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.22);
+        border-color: rgb(15, 23, 42);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(15, 23, 42, 0);
+      }
+    }
+    .tooltip-group:hover .tooltip-panel,
+    .tooltip-group:focus-within .tooltip-panel,
+    .tooltip-panel.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 18px;
+      width: 18px;
+      border-radius: 9999px;
+      background: #0f172a;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.35);
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      height: 18px;
+      width: 18px;
+      border-radius: 9999px;
+      background: #0f172a;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.35);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 antialiased selection:bg-slate-900 selection:text-white">
+  <!-- Top Banking Portal Header -->
+  <header class="sticky top-0 z-20 border-b border-slate-200/90 bg-white/95 backdrop-blur">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Brand Identity -->
+      <a href="/" class="flex items-center gap-3 group">
+        <div class="h-9 w-9 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-sm group-hover:bg-slate-800 transition-colors">
+          <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-sm sm:text-base font-bold tracking-tight text-slate-900">
+              PayGuard Risk Center
+            </span>
+            <span class="hidden md:inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-600">
+              Mobile Money Security
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 hidden sm:block">
+            Real-time payment screening, batch auditing &amp; fraud operations
+          </p>
+        </div>
+      </a>
+
+      <!-- Right Header Controls: Currency Display Toggle & Protection Status -->
+      <div class="flex items-center gap-3">
+        <!-- Currency Display Toggle (USD / LKR) -->
+        <div
+          id="currency-toggle"
+          role="group"
+          aria-label="Currency display toggle"
+          title="Switch display between US Dollars ($) and Sri Lankan Rupees (Rs) at 1 USD = Rs 300"
+          class="inline-flex items-center rounded-lg bg-slate-100 p-0.5 border border-slate-200/90 text-xs font-semibold"
+        >
+          <button
+            type="button"
+            id="currency-btn-usd"
+            onclick="setCurrency('USD')"
+            aria-pressed="true"
+            class="rounded-md px-2.5 py-1 transition-all bg-white text-slate-900 shadow-sm"
+          >
+            USD ($)
+          </button>
+          <button
+            type="button"
+            id="currency-btn-lkr"
+            onclick="setCurrency('LKR')"
+            aria-pressed="false"
+            class="rounded-md px-2.5 py-1 transition-all text-slate-500 hover:text-slate-900"
+          >
+            LKR (Rs)
+          </button>
+        </div>
+
+        <span class="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/20">
+          <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+          Protection Active
+        </span>
+      </div>
+    </div>
+
+    <!-- Clean Banking Workspace Sub-Navigation -->
+    <div class="border-t border-slate-100 bg-white">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <nav class="flex items-center gap-1 sm:gap-2 overflow-x-auto -mb-px" aria-label="Dashboard sections">
+          <button
+            type="button"
+            id="tab-btn-single"
+            onclick="switchTab('single')"
+            class="inline-flex items-center gap-2 border-b-2 px-3 py-3 text-sm font-semibold whitespace-nowrap transition-colors
+              {% if active_tab == 'single' %}
+                border-slate-900 text-slate-900
+              {% else %}
+                border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300
+              {% endif %}"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 0 1-1.043 3.296 3.745 3.745 0 0 1-3.296 1.043A3.745 3.745 0 0 1 12 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 0 1-3.296-1.043 3.745 3.745 0 0 1-1.043-3.296A3.745 3.745 0 0 1 3 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 0 1 1.043-3.296 3.746 3.746 0 0 1 3.296-1.043A3.746 3.746 0 0 1 12 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 0 1 3.296 1.043 3.746 3.746 0 0 1 1.043 3.296A3.745 3.745 0 0 1 21 12Z" />
+            </svg>
+            Transaction Screening
+          </button>
+
+          <button
+            type="button"
+            id="tab-btn-batch"
+            onclick="switchTab('batch')"
+            class="inline-flex items-center gap-2 border-b-2 px-3 py-3 text-sm font-semibold whitespace-nowrap transition-colors
+              {% if active_tab == 'batch' %}
+                border-slate-900 text-slate-900
+              {% else %}
+                border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300
+              {% endif %}"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5" />
+            </svg>
+            Batch CSV Upload &amp; Audit
+            {% if batch_result %}
+            <span class="inline-flex items-center rounded-full bg-rose-100 px-2 py-0.5 text-[11px] font-semibold text-rose-700">
+              {{ batch_result.flagged_count }}
+            </span>
+            {% endif %}
+          </button>
+
+          <button
+            type="button"
+            id="tab-btn-audit"
+            onclick="switchTab('audit')"
+            class="inline-flex items-center gap-2 border-b-2 px-3 py-3 text-sm font-semibold whitespace-nowrap transition-colors
+              {% if active_tab == 'audit' %}
+                border-slate-900 text-slate-900
+              {% else %}
+                border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300
+              {% endif %}"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75 2.25 2.25 0 0 0-.1-.664m-5.8 0A2.251 2.251 0 0 1 13.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25Z" />
+            </svg>
+            Audit History &amp; Review
+            <span
+              id="audit-tab-badge"
+              class="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold
+                {% if audit_queue.pending_count > 0 %}
+                  bg-amber-100 text-amber-800
+                {% else %}
+                  bg-slate-100 text-slate-600
+                {% endif %}"
+            >
+              {{ audit_queue.total_alerts }}
+            </span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 space-y-6">
+    <!-- Interactive Risk Threshold Control Strip (10% - 90%, Default 30%) -->
+    <section
+      id="sensitivity-control-bar"
+      class="bg-white rounded-2xl border border-slate-200/90 px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
+    >
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-start gap-3">
+          <div class="h-9 w-9 rounded-xl bg-slate-900 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 1 1-3 0m3 0a1.5 1.5 0 1 0-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-9.75 0h9.75" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <label for="threshold-slider" class="text-sm font-semibold text-slate-900">
+                AI Risk Score Threshold
+              </label>
+              <span
+                id="threshold-value-badge"
+                class="inline-flex items-center rounded-md bg-slate-900 px-2 py-0.5 text-xs font-bold text-white tabular-nums"
+              >
+                {{ "%.0f"|format(threshold) }}%
+              </span>
+              <span
+                id="threshold-mode-label"
+                class="inline-flex items-center rounded-md bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700 ring-1 ring-inset ring-emerald-600/20"
+              >
+                Balanced Banking Default
+              </span>
+
+              <!-- Interactive Info Tooltip: AI Risk Score Threshold vs High-Value Business Threshold -->
+              <div class="relative inline-flex items-center tooltip-group">
+                <button
+                  type="button"
+                  id="threshold-info-btn"
+                  onclick="toggleThresholdTooltip()"
+                  aria-label="Explain AI Risk Score Threshold vs High-Value Business Threshold"
+                  class="inline-flex items-center gap-1 rounded-full bg-slate-100 hover:bg-slate-200 px-2 py-0.5 text-[11px] font-semibold text-slate-600 transition-colors focus:outline-none focus:ring-2 focus:ring-slate-900/20"
+                >
+                  <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" />
+                  </svg>
+                  How thresholds work
+                </button>
+                <div
+                  id="threshold-tooltip-panel"
+                  role="tooltip"
+                  class="tooltip-panel opacity-0 pointer-events-none translate-y-1 transition-all duration-150 absolute left-0 top-full mt-2 z-30 w-80 sm:w-96 rounded-xl border border-slate-200 bg-white p-4 shadow-xl text-left"
+                >
+                  <p class="text-xs font-semibold text-slate-900 mb-2">
+                    How PayGuard Decides to Approve or Block
+                  </p>
+                  <div class="space-y-2.5 text-xs text-slate-600 leading-relaxed">
+                    <div class="rounded-lg bg-slate-50 p-2.5 border border-slate-100">
+                      <p class="font-semibold text-slate-900">1. AI Risk Score % &amp; Cutoff (Slider: 10% – 90%)</p>
+                      <p class="mt-0.5">
+                        Every payment gets a <strong>Risk Score (0%–100%)</strong> estimating how likely it is to be fraudulent. At the default <strong>30%</strong> cutoff, any payment scoring 30% or higher is automatically <strong>BLOCKED</strong> so your team can review it first.
+                      </p>
+                    </div>
+                    <div class="rounded-lg bg-amber-50/70 p-2.5 border border-amber-100">
+                      <p class="font-semibold text-amber-900">
+                        2. High-Value Business Threshold (
+                        <span data-money="200000" data-decimals="0">$200,000</span>)
+                      </p>
+                      <p class="mt-0.5 text-amber-900/80">
+                        A standard banking watch rule that flags large payments of
+                        <span data-money="200000" data-decimals="0" class="font-semibold">$200,000</span>
+                        or more for extra visibility—independent of the Risk Score slider.
+                        <span class="block mt-1 text-[11px] text-amber-800/80">
+                          LKR display uses a clean 1 USD = Rs 300 reference rate ($200,000 = Rs 60,000,000).
+                        </span>
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <p class="text-xs text-slate-500 mt-1">
+              Any payment whose Risk Score hits this percentage is automatically <strong class="text-slate-700">BLOCKED</strong>.
+              Large-payment watch rule:
+              <span
+                id="high-amount-threshold"
+                data-money="200000"
+                data-decimals="0"
+                class="font-semibold text-slate-700 tabular-nums"
+              >$200,000</span>+.
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3 w-full lg:w-[26rem]">
+          <div class="flex-1">
+            <input
+              type="range"
+              id="threshold-slider"
+              min="10"
+              max="90"
+              step="1"
+              value="{{ threshold | int }}"
+              oninput="updateThreshold(this.value)"
+              aria-label="AI Risk Score Threshold percentage"
+              class="w-full h-2 rounded-full bg-slate-200 cursor-pointer appearance-none"
+            />
+            <div class="flex justify-between text-[11px] font-medium text-slate-400 mt-1.5 tabular-nums">
+              <span>10% Strict</span>
+              <span>30% Default</span>
+              <span>50%</span>
+              <span>90% Relaxed</span>
+            </div>
+          </div>
+          <button
+            type="button"
+            id="reset-threshold-btn"
+            onclick="resetThreshold()"
+            class="shrink-0 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition"
+          >
+            Reset 30%
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: TRANSACTION SCREENING + RECEIPT + LIVE FRAUD ANALYTICS       -->
+    <!-- =================================================================== -->
+    <div id="tab-panel-single" class="space-y-6 {% if active_tab != 'single' %}hidden{% endif %}">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left Column: Payment Screening Form -->
+        <section class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 shadow-[0_1px_2px_rgba(15,23,42,0.04)] overflow-hidden">
+          <div class="px-6 py-5 border-b border-slate-100">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div>
+                <h2 class="text-base font-semibold text-slate-900">Screen a Payment</h2>
+                <p class="text-xs text-slate-500 mt-0.5">
+                  Enter transaction and account balance details to run an instant authorization check.
+                </p>
+              </div>
+              <button
+                type="button"
+                onclick="clearForm()"
+                class="self-start sm:self-auto text-xs font-medium text-slate-400 hover:text-slate-700 transition-colors"
+              >
+                Clear form
+              </button>
+            </div>
+
+            <!-- Subtle Banking Sample Links -->
+            <div class="mt-3.5 pt-3.5 border-t border-slate-100 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
+              <span class="text-slate-400 font-medium">Quick examples:</span>
+              <button
+                type="button"
+                id="preset-normal-payment"
+                onclick="applyPreset('normal_payment')"
+                class="inline-flex items-center gap-1.5 font-medium text-emerald-700 hover:text-emerald-900 underline decoration-emerald-300 underline-offset-4 transition-colors"
+              >
+                <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                Try Sample: Safe Merchant Payment
+              </button>
+              <button
+                type="button"
+                id="preset-fraudulent-transfer"
+                onclick="applyPreset('fraudulent_transfer')"
+                class="inline-flex items-center gap-1.5 font-medium text-rose-700 hover:text-rose-900 underline decoration-rose-300 underline-offset-4 transition-colors"
+              >
+                <span class="h-1.5 w-1.5 rounded-full bg-rose-500"></span>
+                Try Sample: Suspicious Account Drain
+              </button>
+            </div>
+          </div>
+
+          <form id="fraud-form" action="/predict" method="post" class="p-6 space-y-6">
+            <input type="hidden" id="single-threshold-input" name="threshold" value="{{ threshold }}" />
+
+            <!-- Section 1: Payment Details -->
+            <div>
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">
+                Payment Details
+              </h3>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label for="type" class="block text-xs font-semibold text-slate-700 mb-1">
+                    Payment Channel
+                  </label>
+                  <p class="text-[11px] text-slate-400 mb-1.5">How the money is sent</p>
+                  <select
+                    id="type"
+                    name="type"
+                    required
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/15 transition"
+                  >
+                    {% for tx_type in transaction_types %}
+                    <option value="{{ tx_type }}" {% if form_data.type == tx_type %}selected{% endif %}>
+                      {{ channel_labels.get(tx_type, tx_type) }} ({{ tx_type }})
+                    </option>
+                    {% endfor %}
+                  </select>
+                </div>
+
+                <div>
+                  <label for="amount" class="block text-xs font-semibold text-slate-700 mb-1">
+                    Transaction Amount
+                  </label>
+                  <p class="text-[11px] text-slate-400 mb-1.5">Total value being sent</p>
+                  <input
+                    type="number"
+                    id="amount"
+                    name="amount"
+                    min="0"
+                    step="any"
+                    required
+                    placeholder="0.00"
+                    value="{{ form_data.amount }}"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 shadow-sm tabular-nums focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/15 transition"
+                  />
+                </div>
+
+                <div>
+                  <label for="step" class="block text-xs font-semibold text-slate-700 mb-1">
+                    Transaction Hour
+                  </label>
+                  <p class="text-[11px] text-slate-400 mb-1.5">Timeline hour (e.g. 1–744)</p>
+                  <input
+                    type="number"
+                    id="step"
+                    name="step"
+                    min="0"
+                    step="1"
+                    required
+                    placeholder="e.g. 1"
+                    value="{{ form_data.step }}"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 shadow-sm tabular-nums focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/15 transition"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 2: Sender Account Balances -->
+            <div class="pt-4 border-t border-slate-100">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                  Sender's Account
+                </h3>
+                <span class="text-[11px] text-slate-400">Money before &amp; after sending</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="oldbalanceOrg" class="block text-xs font-semibold text-slate-700 mb-1">
+                    Starting Balance
+                  </label>
+                  <p class="text-[11px] text-slate-400 mb-1.5">Money in sender's account before payment</p>
+                  <input
+                    type="number"
+                    id="oldbalanceOrg"
+                    name="oldbalanceOrg"
+                    min="0"
+                    step="any"
+                    required
+                    placeholder="0.00"
+                    value="{{ form_data.oldbalanceOrg }}"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 shadow-sm tabular-nums focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/15 transition"
+                  />
+                </div>
+
+                <div>
+                  <label for="newbalanceOrig" class="block text-xs font-semibold text-slate-700 mb-1">
+                    Remaining Balance
+                  </label>
+                  <p class="text-[11px] text-slate-400 mb-1.5">Money left in sender's account right after</p>
+                  <input
+                    type="number"
+                    id="newbalanceOrig"
+                    name="newbalanceOrig"
+                    min="0"
+                    step="any"
+                    required
+                    placeholder="0.00"
+                    value="{{ form_data.newbalanceOrig }}"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 shadow-sm tabular-nums focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/15 transition"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 3: Recipient Account Balances -->
+            <div class="pt-4 border-t border-slate-100">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                  Recipient's Account
+                </h3>
+                <span class="text-[11px] text-slate-400">Money before &amp; after receiving</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="oldbalanceDest" class="block text-xs font-semibold text-slate-700 mb-1">
+                    Starting Balance
+                  </label>
+                  <p class="text-[11px] text-slate-400 mb-1.5">Money in receiver's account before transfer</p>
+                  <input
+                    type="number"
+                    id="oldbalanceDest"
+                    name="oldbalanceDest"
+                    min="0"
+                    step="any"
+                    required
+                    placeholder="0.00"
+                    value="{{ form_data.oldbalanceDest }}"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 shadow-sm tabular-nums focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/15 transition"
+                  />
+                </div>
+
+                <div>
+                  <label for="newbalanceDest" class="block text-xs font-semibold text-slate-700 mb-1">
+                    New Balance
+                  </label>
+                  <p class="text-[11px] text-slate-400 mb-1.5">Money in receiver's account right after</p>
+                  <input
+                    type="number"
+                    id="newbalanceDest"
+                    name="newbalanceDest"
+                    min="0"
+                    step="any"
+                    required
+                    placeholder="0.00"
+                    value="{{ form_data.newbalanceDest }}"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 shadow-sm tabular-nums focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/15 transition"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <!-- Primary CTA -->
+            <div class="pt-2">
+              <button
+                type="submit"
+                id="check-fraud-btn"
+                class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:ring-offset-2 active:scale-[0.99] transition-all"
+              >
+                <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z" />
+                </svg>
+                Check Fraud &amp; Authorize
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Right Column: Instant Transaction Security Receipt / Decision Card -->
+        <aside class="lg:col-span-5">
+          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-[0_1px_2px_rgba(15,23,42,0.04)] overflow-hidden">
+            <!-- Receipt Top Strip -->
+            <div class="px-6 py-4 border-b border-slate-100 bg-slate-50/70 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
+                </svg>
+                <h2 class="text-sm font-semibold text-slate-900">Transaction Security Receipt</h2>
+              </div>
+              {% if result and result.audit_id %}
+              <span class="font-mono text-[11px] font-semibold text-slate-500">
+                REF #TXN-{{ "%05d"|format(result.audit_id) }}
+              </span>
+              {% else %}
+              <span class="text-[11px] font-medium text-slate-400">Instant Decision</span>
+              {% endif %}
+            </div>
+
+            <div class="p-6">
+              {% if error %}
+              <!-- Validation Error Banner -->
+              <div class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+                <div class="flex items-start gap-3">
+                  <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
+                  </svg>
+                  <div>
+                    <p class="font-semibold">Unable to evaluate transaction</p>
+                    <p class="text-xs text-amber-800 mt-1">{{ error }}</p>
+                  </div>
+                </div>
+              </div>
+
+              {% elif result %}
+              <!-- Decision Status Stamp (APPROVED / BLOCKED) -->
+              <div
+                id="prediction-result"
+                class="rounded-2xl p-5 border
+                  {% if result.is_fraud %}
+                    bg-rose-50/70 border-rose-200
+                  {% else %}
+                    bg-emerald-50/70 border-emerald-200
+                  {% endif %}"
+              >
+                <div class="flex items-start justify-between gap-3">
+                  <div class="flex items-center gap-3.5">
+                    <div class="h-12 w-12 rounded-2xl flex items-center justify-center shrink-0 shadow-sm
+                      {% if result.is_fraud %}
+                        bg-rose-600 text-white
+                      {% else %}
+                        bg-emerald-600 text-white
+                      {% endif %}">
+                      {% if result.is_fraud %}
+                      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 0 0 5.636 5.636m12.728 12.728A9 9 0 0 1 5.636 5.636m12.728 12.728L5.636 5.636" />
+                      </svg>
+                      {% else %}
+                      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                      </svg>
+                      {% endif %}
+                    </div>
+                    <div>
+                      <p class="text-[11px] font-semibold uppercase tracking-wider
+                        {% if result.is_fraud %}text-rose-700{% else %}text-emerald-700{% endif %}">
+                        Transaction Status
+                      </p>
+                      <p class="text-2xl font-bold tracking-tight
+                        {% if result.is_fraud %}text-rose-900{% else %}text-emerald-900{% endif %}">
+                        {% if result.is_fraud %}BLOCKED{% else %}APPROVED{% endif %}
+                      </p>
+                      <p class="text-xs font-medium mt-0.5
+                        {% if result.is_fraud %}text-rose-700/90{% else %}text-emerald-700/90{% endif %}">
+                        {% if result.is_fraud %}
+                          Held for security review ({{ result.label }})
+                        {% else %}
+                          Safe to process ({{ result.label }})
+                        {% endif %}
+                      </p>
+                    </div>
+                  </div>
+                  <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold
+                    {% if result.is_fraud %}
+                      bg-rose-100 text-rose-800
+                    {% else %}
+                      bg-emerald-100 text-emerald-800
+                    {% endif %}">
+                    {{ result.risk_level }}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Risk Score Meter -->
+              <div class="mt-5">
+                <div class="flex items-baseline justify-between mb-1">
+                  <div>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-600">Risk Score %</span>
+                    <span class="ml-1.5 text-xs text-slate-400 tabular-nums">
+                      (Blocked at &ge; {{ "%.0f"|format(result.threshold) }}%)
+                    </span>
+                  </div>
+                  <span class="text-2xl font-bold tabular-nums
+                    {% if result.is_fraud %}text-rose-600{% else %}text-emerald-600{% endif %}">
+                    {{ "%.2f"|format(result.fraud_probability) }}%
+                  </span>
+                </div>
+                <p class="text-[11px] text-slate-400 mb-2">
+                  Estimated likelihood that this payment is fraudulent (0% = safe, 100% = definite fraud).
+                </p>
+                <div class="relative w-full h-3 rounded-full bg-slate-100 overflow-hidden">
+                  <div
+                    class="h-full rounded-full transition-all duration-500
+                      {% if result.fraud_probability >= 70 %}
+                        bg-rose-600
+                      {% elif result.fraud_probability >= result.threshold %}
+                        bg-amber-500
+                      {% else %}
+                        bg-emerald-500
+                      {% endif %}"
+                    style="width: {{ result.fraud_probability }}%;"
+                  ></div>
+                  <div
+                    title="Active block cutoff: {{ '%.0f'|format(result.threshold) }}%"
+                    class="absolute top-0 bottom-0 w-0.5 bg-slate-900/80"
+                    style="left: {{ result.threshold }}%;"
+                  ></div>
+                </div>
+                <div class="flex justify-between text-[11px] text-slate-400 mt-1.5 tabular-nums">
+                  <span>0% Safe</span>
+                  <span>Safety confidence: {{ "%.2f"|format(result.legit_probability) }}%</span>
+                  <span>100% High Risk</span>
+                </div>
+              </div>
+
+              <!-- Plain-English Decision Reasons (Bullet List) -->
+              {% if result.risk_reasons %}
+              <div class="mt-5 pt-4 border-t border-dashed border-slate-200">
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2.5">
+                  Decision Drivers
+                </h3>
+                <ul class="space-y-2">
+                  {% for reason in result.risk_reasons %}
+                  <li class="flex items-start gap-2 text-xs text-slate-700 leading-relaxed">
+                    <span class="mt-1.5 h-1.5 w-1.5 rounded-full shrink-0
+                      {% if result.is_fraud %}bg-rose-500{% else %}bg-emerald-500{% endif %}"></span>
+                    <span data-risk-reason="{{ reason }}">{{ reason }}</span>
+                  </li>
+                  {% endfor %}
+                </ul>
+              </div>
+              {% endif %}
+
+              <!-- Receipt Breakdown -->
+              <div class="mt-5 pt-4 border-t border-dashed border-slate-200">
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2.5">
+                  Payment Receipt Details
+                </h3>
+                <dl class="space-y-2 text-xs">
+                  <div class="flex justify-between py-1">
+                    <dt class="text-slate-500">Payment Channel</dt>
+                    <dd class="font-semibold text-slate-900">
+                      {{ channel_labels.get(result.transaction.type, result.transaction.type) }}
+                      <span class="text-slate-400 font-normal">({{ result.transaction.type }})</span>
+                    </dd>
+                  </div>
+                  <div class="flex justify-between py-1">
+                    <dt class="text-slate-500">Transaction Amount</dt>
+                    <dd
+                      data-money="{{ result.transaction.amount }}"
+                      class="font-bold text-slate-900 tabular-nums"
+                    >
+                      ${{ "{:,.2f}".format(result.transaction.amount) }}
+                    </dd>
+                  </div>
+                  <div class="flex justify-between py-1">
+                    <dt class="text-slate-500">Sender Balance Movement</dt>
+                    <dd
+                      data-money="{{ result.origin_delta }}"
+                      data-signed="true"
+                      class="font-semibold text-slate-700 tabular-nums"
+                    >
+                      {{ "{:+,.2f}".format(result.origin_delta) }}
+                    </dd>
+                  </div>
+                  <div class="flex justify-between py-1">
+                    <dt class="text-slate-500">Recipient Balance Movement</dt>
+                    <dd
+                      data-money="{{ result.dest_delta }}"
+                      data-signed="true"
+                      class="font-semibold text-slate-700 tabular-nums"
+                    >
+                      {{ "{:+,.2f}".format(result.dest_delta) }}
+                    </dd>
+                  </div>
+                  {% if result.timestamp %}
+                  <div class="flex justify-between py-1">
+                    <dt class="text-slate-500">Screened At</dt>
+                    <dd class="font-medium text-slate-600 tabular-nums">{{ result.timestamp }}</dd>
+                  </div>
+                  {% endif %}
+                </dl>
+              </div>
+
+              <div class="mt-5 flex items-center justify-between rounded-xl bg-slate-50 border border-slate-200/80 px-3.5 py-2.5 text-xs text-slate-600">
+                <span>Recorded in Audit History</span>
+                <button
+                  type="button"
+                  onclick="switchTab('audit')"
+                  class="font-semibold text-slate-900 hover:text-emerald-700 transition-colors"
+                >
+                  Open Review Queue &rarr;
+                </button>
+              </div>
+
+              {% else %}
+              <!-- Clean Banking Receipt Placeholder -->
+              <div class="py-8 text-center">
+                <div class="mx-auto h-12 w-12 rounded-2xl bg-slate-100 text-slate-500 flex items-center justify-center mb-4">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z" />
+                  </svg>
+                </div>
+                <h3 class="text-sm font-semibold text-slate-900">Ready to Authorize</h3>
+                <p class="text-xs text-slate-500 mt-1.5 max-w-xs mx-auto leading-relaxed">
+                  Enter a payment on the left or try one of the quick sample scenarios to generate an instant
+                  <span class="font-semibold text-emerald-700">APPROVED</span> or
+                  <span class="font-semibold text-rose-700">BLOCKED</span> security receipt.
+                </p>
+                <div class="mt-6 pt-5 border-t border-dashed border-slate-200 grid grid-cols-2 gap-3 text-left">
+                  <div class="rounded-xl bg-slate-50 p-3 border border-slate-100">
+                    <p class="text-[11px] font-medium text-slate-400">Saved Alerts</p>
+                    <p class="text-base font-bold text-slate-900 mt-0.5 tabular-nums">
+                      {{ "{:,}".format(audit_queue.total_alerts) }}
+                    </p>
+                  </div>
+                  <div class="rounded-xl bg-emerald-50/60 p-3 border border-emerald-100">
+                    <p class="text-[11px] font-medium text-emerald-700">Blocked Volume</p>
+                    <p
+                      data-money="{{ audit_queue.total_blocked_amount }}"
+                      class="text-base font-bold text-emerald-700 mt-0.5 tabular-nums truncate"
+                    >
+                      ${{ "{:,.2f}".format(audit_queue.total_blocked_amount) }}
+                    </p>
+                  </div>
+                </div>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Live Fraud Analytics Overview -->
+      <section aria-label="Live Fraud Analytics Overview" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Card 1: Channel Fraud Distribution -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+          <div class="flex items-start justify-between gap-3 mb-5">
+            <div>
+              <h3 class="text-sm font-semibold text-slate-900">Fraud Distribution by Payment Channel</h3>
+              <p class="text-xs text-slate-500 mt-0.5">
+                Risk exposure across Account Transfer, Cash Withdrawal, and Merchant Payment channels
+              </p>
+            </div>
+            <span class="shrink-0 inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold
+              {% if analytics.is_live %}
+                bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20
+              {% else %}
+                bg-slate-100 text-slate-600
+              {% endif %}">
+              {% if analytics.is_live %}
+              <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+              Live ({{ analytics.total_live_fraud }} flagged)
+              {% else %}
+              PaySim Benchmark
+              {% endif %}
+            </span>
+          </div>
+
+          <div class="space-y-4">
+            {% for ch in analytics.channel_breakdown %}
+            <div>
+              <div class="flex items-center justify-between text-xs mb-1.5">
+                <div class="flex items-center gap-2">
+                  <span class="font-semibold text-slate-900">{{ ch.label }}</span>
+                  <span class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-500">
+                    {{ ch.channel }}
+                  </span>
+                </div>
+                <div class="flex items-center gap-2 tabular-nums">
+                  {% if analytics.is_live %}
+                  <span class="text-slate-400">{{ ch.fraud_count }} alert{% if ch.fraud_count != 1 %}s{% endif %}</span>
+                  {% endif %}
+                  <span class="font-bold text-slate-900">{{ "%.1f"|format(ch.share_pct) }}%</span>
+                </div>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+                <div
+                  class="h-full rounded-full transition-all duration-500
+                    {% if ch.channel == 'TRANSFER' %}
+                      bg-rose-500
+                    {% elif ch.channel == 'CASH_OUT' %}
+                      bg-amber-500
+                    {% else %}
+                      bg-emerald-500
+                    {% endif %}"
+                  style="width: {{ ch.share_pct if ch.share_pct > 0 else 2 }}%; opacity: {{ 1 if ch.share_pct > 0 else 0.25 }};"
+                ></div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+
+          <p class="mt-5 pt-4 border-t border-slate-100 text-[11px] text-slate-500 leading-relaxed">
+            In mobile money networks, unauthorized account drains almost exclusively move through
+            <strong class="text-slate-700">TRANSFER</strong> and <strong class="text-slate-700">CASH_OUT</strong> rails, while routine
+            <strong class="text-slate-700">PAYMENT</strong> transactions carry minimal fraud incidence.
+          </p>
+        </div>
+
+        <!-- Card 2: Top Risk Model Decision Drivers -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+          <div class="flex items-start justify-between gap-3 mb-5">
+            <div>
+              <h3 class="text-sm font-semibold text-slate-900">Top Risk Engine Decision Drivers</h3>
+              <p class="text-xs text-slate-500 mt-0.5">
+                Which transaction signals carry the highest weight in fraud scoring
+              </p>
+            </div>
+            <span class="shrink-0 inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
+              Model Feature Weights
+            </span>
+          </div>
+
+          <div class="space-y-3.5">
+            {% for driver in analytics.model_drivers %}
+            <div>
+              <div class="flex items-center justify-between text-xs mb-1">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="font-semibold text-slate-900 truncate">{{ driver.label }}</span>
+                  <code class="text-[10px] font-mono text-slate-400 bg-slate-50 px-1.5 py-0.5 rounded border border-slate-100">
+                    {{ driver.feature }}
+                  </code>
+                </div>
+                <span class="font-bold text-slate-900 tabular-nums shrink-0">
+                  {{ "%.1f"|format(driver.importance_pct) }}%
+                </span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                <div
+                  class="h-full rounded-full {% if loop.index <= 3 %}bg-slate-900{% else %}bg-slate-400{% endif %}"
+                  style="width: {{ [driver.importance_pct * 3.2, 100] | min }}%;"
+                ></div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+
+          <p class="mt-4 pt-3.5 border-t border-slate-100 text-[11px] text-slate-500">
+            Top signals (<code class="font-mono text-slate-700">newbalanceDest</code>,
+            <code class="font-mono text-slate-700">oldbalanceOrg</code>,
+            <code class="font-mono text-slate-700">amount</code>) account for over two-thirds of the risk engine's decisions.
+          </p>
+        </div>
+      </section>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: BATCH CSV UPLOAD & AUDIT                                     -->
+    <!-- =================================================================== -->
+    <div id="tab-panel-batch" class="space-y-6 {% if active_tab != 'batch' %}hidden{% endif %}">
+      <!-- Upload Card -->
+      <section class="bg-white rounded-2xl border border-slate-200/90 shadow-[0_1px_2px_rgba(15,23,42,0.04)] overflow-hidden">
+        <div class="px-6 py-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-base font-semibold text-slate-900">Batch CSV Upload &amp; Audit</h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Upload any PaySim-formatted <code class="font-mono text-slate-700">.csv</code> file. Flagged transactions are saved automatically to Audit History &amp; Review.
+            </p>
+          </div>
+          <a
+            href="/batch/sample"
+            class="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 hover:border-slate-300 transition"
+          >
+            <svg class="w-3.5 h-3.5 text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+            </svg>
+            Download Sample CSV
+          </a>
+        </div>
+
+        <form
+          id="batch-upload-form"
+          action="/batch/audit"
+          method="post"
+          enctype="multipart/form-data"
+          class="p-6 space-y-5"
+        >
+          <input type="hidden" id="batch-threshold-input" name="threshold" value="{{ threshold }}" />
+
+          <!-- Dropzone -->
+          <label
+            for="csv-file-input"
+            id="csv-dropzone"
+            class="group relative flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50/70 px-6 py-8 text-center cursor-pointer hover:border-slate-900/50 hover:bg-slate-100/60 transition-all"
+          >
+            <div class="h-12 w-12 rounded-2xl bg-slate-900 text-emerald-400 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform shadow-sm">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m6.75 12-3-3m0 0-3 3m3-3v6m-1.5-15H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
+              </svg>
+            </div>
+            <p class="text-sm font-semibold text-slate-900">
+              Drop your transaction ledger CSV here, or <span class="text-emerald-700 underline underline-offset-2">browse files</span>
+            </p>
+            <p id="selected-file-label" class="text-xs text-slate-500 mt-1">
+              Supports PaySim CSV files up to {{ "{:,}".format(max_batch_rows) }} rows per upload (missing/NaN numeric cells are handled safely)
+            </p>
+            <input
+              id="csv-file-input"
+              name="file"
+              type="file"
+              accept=".csv,text/csv"
+              required
+              class="sr-only"
+            />
+          </label>
+
+          <!-- Required Columns & Submit -->
+          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-xs font-medium text-slate-500 mr-1">Required columns:</span>
+              {% for col in required_csv_columns %}
+              <code class="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-mono text-slate-700 border border-slate-200/70">
+                {{ col }}
+              </code>
+              {% endfor %}
+            </div>
+
+            <button
+              type="submit"
+              id="run-batch-audit-btn"
+              class="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:ring-offset-2 active:scale-[0.99] transition-all shrink-0"
+            >
+              <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5 14.25 2.25 12 10.5h8.25L9.75 21.75 12 13.5H3.75Z" />
+              </svg>
+              <span>Run Batch Audit</span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      {% if batch_error %}
+      <!-- Batch Validation Error Alert -->
+      <div class="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900 shadow-sm">
+        <div class="flex items-start gap-3">
+          <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
+          </svg>
+          <div>
+            <p class="font-semibold">Batch CSV Audit Failed</p>
+            <p class="text-xs text-amber-800 mt-1">{{ batch_error }}</p>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      {% if batch_result %}
+      {% if batch_result.missing_cells_handled > 0 %}
+      <div class="rounded-2xl border border-slate-200 bg-white px-5 py-3.5 text-xs text-slate-700 flex items-center gap-2.5 shadow-sm">
+        <svg class="w-4 h-4 text-slate-900 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" />
+        </svg>
+        <span>
+          Handled <strong>{{ "{:,}".format(batch_result.missing_cells_handled) }}</strong> missing or non-numeric (NaN) cell(s) gracefully by defaulting to <code class="font-mono">0.0</code> during batch scoring.
+        </span>
+      </div>
+      {% endif %}
+
+      <!-- 4 Executive Summary KPI Cards -->
+      <section aria-label="Batch audit summary" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              Total Transactions Scanned
+            </span>
+            <span class="h-8 w-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25H12" />
+              </svg>
+            </span>
+          </div>
+          <p id="kpi-total-scanned" class="mt-3 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 tabular-nums">
+            {{ "{:,}".format(batch_result.total_scanned) }}
+          </p>
+          <p class="mt-1 text-xs text-slate-500 truncate" title="{{ batch_result.filename }}">
+            Source: {{ batch_result.filename }}
+          </p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-rose-200/80 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-rose-600">
+              Fraudulent Transactions Flagged
+            </span>
+            <span class="h-8 w-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" />
+              </svg>
+            </span>
+          </div>
+          <p id="kpi-flagged-count" class="mt-3 text-2xl sm:text-3xl font-bold tracking-tight text-rose-600 tabular-nums">
+            {{ "{:,}".format(batch_result.flagged_count) }}
+          </p>
+          <p class="mt-1 text-xs text-slate-500">
+            {{ "{:,}".format(batch_result.total_scanned - batch_result.flagged_count) }} legitimate cleared
+          </p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-amber-200/80 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-amber-600">
+              Fraud Rate (%)
+            </span>
+            <span class="h-8 w-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6a7.5 7.5 0 1 0 7.5 7.5h-7.5V6Z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 10.5H21A7.5 7.5 0 0 0 13.5 3v7.5Z" />
+              </svg>
+            </span>
+          </div>
+          <p id="kpi-fraud-rate" class="mt-3 text-2xl sm:text-3xl font-bold tracking-tight text-amber-600 tabular-nums">
+            {{ "%.2f"|format(batch_result.fraud_rate) }}%
+          </p>
+          <p class="mt-1 text-xs text-slate-500">
+            At {{ "%.0f"|format(batch_result.threshold) }}% block cutoff
+          </p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-emerald-200/80 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-emerald-700">
+              Total Money Saved
+            </span>
+            <span class="h-8 w-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+              </svg>
+            </span>
+          </div>
+          <p
+            id="kpi-money-saved"
+            data-money="{{ batch_result.total_money_saved }}"
+            class="mt-3 text-2xl sm:text-3xl font-bold tracking-tight text-emerald-600 tabular-nums"
+          >
+            ${{ "{:,.2f}".format(batch_result.total_money_saved) }}
+          </p>
+          <p class="mt-1 text-xs text-slate-500">
+            Sum of flagged fraud amounts
+          </p>
+        </div>
+      </section>
+
+      <!-- Flagged Fraudulent Transactions Table -->
+      <section class="bg-white rounded-2xl border border-slate-200/90 shadow-[0_1px_2px_rgba(15,23,42,0.04)] overflow-hidden">
+        <div class="px-6 py-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2.5">
+              <h3 class="text-base font-semibold text-slate-900">Flagged Fraudulent Transactions</h3>
+              <span class="inline-flex items-center rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-semibold text-rose-800">
+                {{ "{:,}".format(batch_result.flagged_count) }} Flagged
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Sorted by highest risk score first (cutoff &ge; {{ "%.0f"|format(batch_result.threshold) }}%).
+              {% if batch_result.truncated %}
+              Showing top {{ "{:,}".format(batch_result.displayed_count) }} rows below — download the CSV report for all {{ "{:,}".format(batch_result.flagged_count) }} flagged rows.
+              {% endif %}
+            </p>
+          </div>
+
+          <a
+            href="/batch/report/{{ batch_result.report_id }}"
+            id="download-fraud-report-btn"
+            class="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-sm hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 transition-all shrink-0"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+            </svg>
+            Download Fraud Report (.csv)
+          </a>
+        </div>
+
+        {% if batch_result.flagged_rows %}
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-slate-200 text-sm">
+            <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
+              <tr>
+                <th scope="col" class="px-4 py-3.5 text-left">Row</th>
+                <th scope="col" class="px-4 py-3.5 text-left">Hour</th>
+                <th scope="col" class="px-4 py-3.5 text-left">Channel</th>
+                <th scope="col" class="px-4 py-3.5 text-right">Amount</th>
+                <th scope="col" class="px-4 py-3.5 text-right">Sender Start</th>
+                <th scope="col" class="px-4 py-3.5 text-right">Sender End</th>
+                <th scope="col" class="px-4 py-3.5 text-right">Recipient Start</th>
+                <th scope="col" class="px-4 py-3.5 text-right">Recipient End</th>
+                <th scope="col" class="px-4 py-3.5 text-left">Risk Score</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 bg-white">
+              {% for row in batch_result.flagged_rows %}
+              <tr class="hover:bg-rose-50/30 transition-colors">
+                <td class="px-4 py-3 text-xs font-mono text-slate-500 whitespace-nowrap">
+                  #{{ row.row_number }}
+                </td>
+                <td class="px-4 py-3 text-slate-700 tabular-nums whitespace-nowrap">
+                  {{ row.step }}
+                </td>
+                <td class="px-4 py-3 whitespace-nowrap">
+                  <span class="inline-flex items-center rounded-md bg-rose-50 px-2 py-0.5 text-xs font-semibold text-rose-700 ring-1 ring-inset ring-rose-600/20">
+                    {{ row.type }}
+                  </span>
+                </td>
+                <td
+                  data-money="{{ row.amount }}"
+                  class="px-4 py-3 text-right font-semibold text-slate-900 tabular-nums whitespace-nowrap"
+                >
+                  ${{ "{:,.2f}".format(row.amount) }}
+                </td>
+                <td
+                  data-money="{{ row.oldbalanceOrg }}"
+                  class="px-4 py-3 text-right text-slate-600 tabular-nums whitespace-nowrap"
+                >
+                  ${{ "{:,.2f}".format(row.oldbalanceOrg) }}
+                </td>
+                <td
+                  data-money="{{ row.newbalanceOrig }}"
+                  class="px-4 py-3 text-right text-slate-600 tabular-nums whitespace-nowrap"
+                >
+                  ${{ "{:,.2f}".format(row.newbalanceOrig) }}
+                </td>
+                <td
+                  data-money="{{ row.oldbalanceDest }}"
+                  class="px-4 py-3 text-right text-slate-600 tabular-nums whitespace-nowrap"
+                >
+                  ${{ "{:,.2f}".format(row.oldbalanceDest) }}
+                </td>
+                <td
+                  data-money="{{ row.newbalanceDest }}"
+                  class="px-4 py-3 text-right text-slate-600 tabular-nums whitespace-nowrap"
+                >
+                  ${{ "{:,.2f}".format(row.newbalanceDest) }}
+                </td>
+                <td class="px-4 py-3 whitespace-nowrap">
+                  <div class="flex items-center gap-2.5 min-w-[140px]">
+                    <div class="w-16 h-2 rounded-full bg-slate-100 overflow-hidden shrink-0">
+                      <div
+                        class="h-full rounded-full {% if row.fraud_probability >= 70 %}bg-rose-600{% else %}bg-amber-500{% endif %}"
+                        style="width: {{ row.fraud_probability }}%;"
+                      ></div>
+                    </div>
+                    <span class="font-bold tabular-nums {% if row.fraud_probability >= 70 %}text-rose-600{% else %}text-amber-600{% endif %}">
+                      {{ "%.2f"|format(row.fraud_probability) }}%
+                    </span>
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <!-- Zero Fraud Flagged State -->
+        <div class="py-12 px-6 text-center">
+          <div class="mx-auto h-12 w-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-3">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+            </svg>
+          </div>
+          <h4 class="text-sm font-semibold text-slate-900">All transactions cleared</h4>
+          <p class="text-xs text-slate-500 mt-1">
+            All {{ "{:,}".format(batch_result.total_scanned) }} scanned transactions scored below the {{ "%.0f"|format(batch_result.threshold) }}% block threshold.
+          </p>
+        </div>
+        {% endif %}
+      </section>
+      {% endif %}
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: AUDIT HISTORY & ANALYST REVIEW QUEUE                         -->
+    <!-- =================================================================== -->
+    <div id="tab-panel-audit" class="space-y-6 {% if active_tab != 'audit' %}hidden{% endif %}">
+      <!-- 4 Session-Persistent Audit KPI Cards -->
+      <section aria-label="Audit history summary" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              Total Saved Alerts
+            </span>
+            <span class="h-8 w-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375" />
+              </svg>
+            </span>
+          </div>
+          <p id="audit-kpi-total" class="mt-3 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 tabular-nums">
+            {{ "{:,}".format(audit_queue.total_alerts) }}
+          </p>
+          <p class="mt-1 text-xs text-slate-500">
+            Stored persistently in <code class="font-mono">fraud_audit.db</code>
+          </p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-amber-200/80 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-amber-600">
+              Pending Review
+            </span>
+            <span class="h-8 w-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+              </svg>
+            </span>
+          </div>
+          <p id="audit-kpi-pending" class="mt-3 text-2xl sm:text-3xl font-bold tracking-tight text-amber-600 tabular-nums">
+            {{ "{:,}".format(audit_queue.pending_count) }}
+          </p>
+          <p class="mt-1 text-xs text-slate-500">
+            Awaiting analyst decision
+          </p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-rose-200/80 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-rose-600">
+              Confirmed Fraud
+            </span>
+            <span class="h-8 w-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m0 3.75h.008v.008H12v-.008Zm9.75-3.75a9.75 9.75 0 1 1-19.5 0 9.75 9.75 0 0 1 19.5 0Z" />
+              </svg>
+            </span>
+          </div>
+          <p id="audit-kpi-confirmed" class="mt-3 text-2xl sm:text-3xl font-bold tracking-tight text-rose-600 tabular-nums">
+            {{ "{:,}".format(audit_queue.confirmed_count) }}
+          </p>
+          <p class="mt-1 text-xs text-slate-500">
+            {{ "{:,}".format(audit_queue.false_positive_count) }} dismissed as False Positive
+          </p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-emerald-200/80 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-emerald-700">
+              Total Blocked Amount
+            </span>
+            <span class="h-8 w-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z" />
+              </svg>
+            </span>
+          </div>
+          <p
+            id="audit-kpi-blocked"
+            data-money="{{ audit_queue.total_blocked_amount }}"
+            class="mt-3 text-2xl sm:text-3xl font-bold tracking-tight text-emerald-600 tabular-nums"
+          >
+            ${{ "{:,.2f}".format(audit_queue.total_blocked_amount) }}
+          </p>
+          <p class="mt-1 text-xs text-slate-500">
+            Protected volume across sessions
+          </p>
+        </div>
+      </section>
+
+      <!-- Analyst Review Queue Table Card -->
+      <section class="bg-white rounded-2xl border border-slate-200/90 shadow-[0_1px_2px_rgba(15,23,42,0.04)] overflow-hidden">
+        <div class="px-6 py-5 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div>
+            <h2 class="text-base font-semibold text-slate-900">Analyst Review Queue</h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Every payment you screen—and every suspicious row from a CSV upload—is saved here automatically so a security team member can confirm real fraud or dismiss false alarms.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Status Filter Pills -->
+            <div class="inline-flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 p-1 text-xs font-semibold border border-slate-200/70">
+              {% set filter_options = ['All'] + audit_statuses %}
+              {% for opt in filter_options %}
+              <a
+                href="/?tab=audit{% if opt != 'All' %}&status={{ opt | urlencode }}{% endif %}"
+                class="rounded-md px-2.5 py-1 transition-all
+                  {% if audit_queue.status_filter == opt %}
+                    bg-white text-slate-900 shadow-sm
+                  {% else %}
+                    text-slate-500 hover:text-slate-900
+                  {% endif %}"
+              >
+                {{ opt }}
+              </a>
+              {% endfor %}
+            </div>
+
+            <!-- Clear Audit Log Button -->
+            <form
+              action="/audit/clear"
+              method="post"
+              onsubmit="return confirm('Clear all saved audit records from fraud_audit.db?');"
+            >
+              <button
+                type="submit"
+                id="clear-audit-log-btn"
+                {% if audit_queue.total_alerts == 0 %}disabled{% endif %}
+                class="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
+                </svg>
+                Clear Audit Log
+              </button>
+            </form>
+          </div>
+        </div>
+
+        {% if audit_queue.records %}
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-slate-200 text-sm">
+            <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
+              <tr>
+                <th scope="col" class="px-4 py-3.5 text-left">Alert / Time</th>
+                <th scope="col" class="px-4 py-3.5 text-left">Transaction</th>
+                <th scope="col" class="px-4 py-3.5 text-right">Amount</th>
+                <th scope="col" class="px-4 py-3.5 text-left">Risk Score</th>
+                <th scope="col" class="px-4 py-3.5 text-left">Decision Drivers</th>
+                <th scope="col" class="px-4 py-3.5 text-left">Status</th>
+                <th scope="col" class="px-4 py-3.5 text-right">Analyst Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 bg-white">
+              {% for rec in audit_queue.records %}
+              <tr class="hover:bg-slate-50/80 transition-colors align-top">
+                <!-- Alert ID & Timestamp -->
+                <td class="px-4 py-3.5 whitespace-nowrap">
+                  <div class="flex items-center gap-1.5">
+                    <span class="font-mono text-xs font-semibold text-slate-800">#{{ rec.id }}</span>
+                    <span class="inline-flex items-center rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 max-w-[150px] truncate" title="{{ rec.source }}">
+                      {{ rec.source }}
+                    </span>
+                  </div>
+                  <p class="text-[11px] text-slate-400 mt-1 tabular-nums">{{ rec.timestamp }}</p>
+                </td>
+
+                <!-- Transaction Details -->
+                <td class="px-4 py-3.5 whitespace-nowrap">
+                  <div class="flex items-center gap-1.5">
+                    <span class="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-semibold
+                      {% if rec.prediction == 1 %}
+                        bg-rose-50 text-rose-700 ring-1 ring-inset ring-rose-600/20
+                      {% else %}
+                        bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20
+                      {% endif %}">
+                      {{ rec.type }}
+                    </span>
+                    <span class="text-xs text-slate-500 tabular-nums">Hour {{ rec.step }}</span>
+                  </div>
+                  <p class="text-[11px] text-slate-400 mt-1 tabular-nums">
+                    Sender:
+                    <span data-money="{{ rec.oldbalanceOrg }}">${{ "{:,.2f}".format(rec.oldbalanceOrg) }}</span>
+                    &rarr;
+                    <span data-money="{{ rec.newbalanceOrig }}">${{ "{:,.2f}".format(rec.newbalanceOrig) }}</span>
+                  </p>
+                  <p class="text-[11px] text-slate-400 tabular-nums">
+                    Recipient:
+                    <span data-money="{{ rec.oldbalanceDest }}">${{ "{:,.2f}".format(rec.oldbalanceDest) }}</span>
+                    &rarr;
+                    <span data-money="{{ rec.newbalanceDest }}">${{ "{:,.2f}".format(rec.newbalanceDest) }}</span>
+                  </p>
+                </td>
+
+                <!-- Amount -->
+                <td class="px-4 py-3.5 text-right whitespace-nowrap">
+                  <span
+                    data-money="{{ rec.amount }}"
+                    class="font-semibold text-slate-900 tabular-nums"
+                  >
+                    ${{ "{:,.2f}".format(rec.amount) }}
+                  </span>
+                </td>
+
+                <!-- Risk Score -->
+                <td class="px-4 py-3.5 whitespace-nowrap">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold tabular-nums
+                      {% if rec.fraud_probability >= 70 %}
+                        text-rose-600
+                      {% elif rec.fraud_probability >= 30 %}
+                        text-amber-600
+                      {% else %}
+                        text-emerald-600
+                      {% endif %}">
+                      {{ "%.2f"|format(rec.fraud_probability) }}%
+                    </span>
+                    <span class="text-[11px] text-slate-400">({{ rec.label }})</span>
+                  </div>
+                  <div class="w-24 h-1.5 rounded-full bg-slate-100 overflow-hidden mt-1.5">
+                    <div
+                      class="h-full rounded-full
+                        {% if rec.fraud_probability >= 70 %}
+                          bg-rose-600
+                        {% elif rec.fraud_probability >= 30 %}
+                          bg-amber-500
+                        {% else %}
+                          bg-emerald-500
+                        {% endif %}"
+                      style="width: {{ rec.fraud_probability }}%;"
+                    ></div>
+                  </div>
+                </td>
+
+                <!-- Risk Reasons -->
+                <td class="px-4 py-3.5 max-w-xs">
+                  <div class="flex flex-wrap gap-1">
+                    {% for reason in rec.risk_reasons_list %}
+                    <span
+                      data-risk-reason="{{ reason }}"
+                      class="inline-flex items-center rounded bg-slate-100 px-2 py-0.5 text-[11px] text-slate-700"
+                    >
+                      {{ reason }}
+                    </span>
+                    {% endfor %}
+                  </div>
+                </td>
+
+                <!-- Review Status -->
+                <td class="px-4 py-3.5 whitespace-nowrap">
+                  <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold
+                    {% if rec.status == 'Confirmed Fraud' %}
+                      bg-rose-100 text-rose-800
+                    {% elif rec.status == 'False Positive' %}
+                      bg-slate-100 text-slate-700
+                    {% else %}
+                      bg-amber-100 text-amber-800
+                    {% endif %}">
+                    <span class="h-1.5 w-1.5 rounded-full
+                      {% if rec.status == 'Confirmed Fraud' %}
+                        bg-rose-600
+                      {% elif rec.status == 'False Positive' %}
+                        bg-slate-500
+                      {% else %}
+                        bg-amber-500
+                      {% endif %}"></span>
+                    {{ rec.status }}
+                  </span>
+                </td>
+
+                <!-- Analyst Action Buttons -->
+                <td class="px-4 py-3.5 whitespace-nowrap text-right">
+                  <div class="inline-flex items-center justify-end gap-1.5">
+                    <form action="/audit/{{ rec.id }}/status" method="post">
+                      <input type="hidden" name="status" value="Confirmed Fraud" />
+                      <input type="hidden" name="current_filter" value="{{ audit_queue.status_filter }}" />
+                      <button
+                        type="submit"
+                        {% if rec.status == 'Confirmed Fraud' %}disabled{% endif %}
+                        class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all
+                          {% if rec.status == 'Confirmed Fraud' %}
+                            bg-rose-600 text-white opacity-60 cursor-default
+                          {% else %}
+                            bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-600 hover:text-white hover:border-rose-600
+                          {% endif %}"
+                      >
+                        Confirm Fraud
+                      </button>
+                    </form>
+
+                    <form action="/audit/{{ rec.id }}/status" method="post">
+                      <input type="hidden" name="status" value="False Positive" />
+                      <input type="hidden" name="current_filter" value="{{ audit_queue.status_filter }}" />
+                      <button
+                        type="submit"
+                        {% if rec.status == 'False Positive' %}disabled{% endif %}
+                        class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all
+                          {% if rec.status == 'False Positive' %}
+                            bg-slate-700 text-white opacity-60 cursor-default
+                          {% else %}
+                            bg-white text-slate-700 border border-slate-300 hover:bg-slate-100
+                          {% endif %}"
+                      >
+                        Dismiss (False Positive)
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <!-- Empty Audit Queue State -->
+        <div class="py-12 px-6 text-center">
+          <div class="mx-auto h-12 w-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mb-3">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75 2.25 2.25 0 0 0-.1-.664m-5.8 0A2.251 2.251 0 0 1 13.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25Z" />
+            </svg>
+          </div>
+          <h3 class="text-sm font-semibold text-slate-900">
+            {% if audit_queue.status_filter == 'All' %}
+              No audit alerts logged yet
+            {% else %}
+              No alerts with status "{{ audit_queue.status_filter }}"
+            {% endif %}
+          </h3>
+          <p class="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
+            Screen a transaction or upload a CSV ledger—every check and flagged alert is stored automatically in <code class="font-mono">fraud_audit.db</code>.
+          </p>
+        </div>
+        {% endif %}
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const PRESETS = {{ presets | tojson }};
+    const FIELD_IDS = [
+      'step',
+      'type',
+      'amount',
+      'oldbalanceOrg',
+      'newbalanceOrig',
+      'oldbalanceDest',
+      'newbalanceDest',
+    ];
+    const TAB_NAMES = ['single', 'batch', 'audit'];
+    const CURRENCY_STORAGE_KEY = 'fraud_dashboard_currency';
+    const THRESHOLD_STORAGE_KEY = 'fraud_dashboard_threshold';
+    const DEFAULT_THRESHOLD = {{ default_threshold | int }};
+    const HAS_SERVER_RESULT = {{ (result is not none or batch_result is not none) | tojson }};
+    const SERVER_THRESHOLD = {{ threshold | int }};
+
+    function getThresholdModeLabel(pct) {
+      if (pct <= 20) return 'Strict Protection';
+      if (pct === DEFAULT_THRESHOLD) return 'Balanced Banking Default';
+      if (pct <= 45) return 'Balanced Sensitivity';
+      return 'Low Friction (Conservative)';
+    }
+
+    function updateThreshold(rawVal, persist = true) {
+      const parsed = Math.min(90, Math.max(10, Math.round(Number(rawVal) || DEFAULT_THRESHOLD)));
+      const slider = document.getElementById('threshold-slider');
+      const badge = document.getElementById('threshold-value-badge');
+      const modeLabel = document.getElementById('threshold-mode-label');
+      const singleInput = document.getElementById('single-threshold-input');
+      const batchInput = document.getElementById('batch-threshold-input');
+
+      if (slider) slider.value = String(parsed);
+      if (badge) badge.textContent = `${parsed}%`;
+      if (modeLabel) modeLabel.textContent = getThresholdModeLabel(parsed);
+      if (singleInput) singleInput.value = String(parsed);
+      if (batchInput) batchInput.value = String(parsed);
+
+      if (persist) {
+        try {
+          window.localStorage.setItem(THRESHOLD_STORAGE_KEY, String(parsed));
+        } catch (e) {
+          // Ignore storage restrictions
+        }
+      }
+    }
+
+    function resetThreshold() {
+      updateThreshold(DEFAULT_THRESHOLD, true);
+    }
+
+    function toggleThresholdTooltip() {
+      const panel = document.getElementById('threshold-tooltip-panel');
+      if (panel) panel.classList.toggle('open');
+    }
+
+    document.addEventListener('click', (e) => {
+      const panel = document.getElementById('threshold-tooltip-panel');
+      const btn = document.getElementById('threshold-info-btn');
+      if (panel && btn && !panel.contains(e.target) && !btn.contains(e.target)) {
+        panel.classList.remove('open');
+      }
+    });
+
+    (function initThreshold() {
+      if (HAS_SERVER_RESULT) {
+        updateThreshold(SERVER_THRESHOLD, true);
+        return;
+      }
+      let saved = DEFAULT_THRESHOLD;
+      try {
+        const stored = window.localStorage.getItem(THRESHOLD_STORAGE_KEY);
+        if (stored !== null && stored !== '') {
+          saved = Number(stored);
+        }
+      } catch (e) {
+        saved = DEFAULT_THRESHOLD;
+      }
+      updateThreshold(saved, false);
+    })();
+
+    const LKR_EXCHANGE_RATE = 300;
+
+    function formatCurrencyValue(rawValue, currency, decimals = 2, signed = false) {
+      const num = Number(rawValue);
+      if (!Number.isFinite(num)) return String(rawValue);
+
+      const isLkr = currency === 'LKR';
+      const converted = isLkr ? num * LKR_EXCHANGE_RATE : num;
+      const absVal = Math.abs(converted);
+      const symbol = isLkr ? 'Rs ' : '$';
+      const formattedNum = new Intl.NumberFormat('en-US', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals,
+      }).format(absVal);
+
+      if (converted < 0) return `-${symbol}${formattedNum}`;
+      if (signed && converted > 0) return `+${symbol}${formattedNum}`;
+      return `${symbol}${formattedNum}`;
+    }
+
+    function formatRiskReasonText(rawReason, currency) {
+      const thresholdText = formatCurrencyValue(200000, currency, 0, false);
+      const zeroText = formatCurrencyValue(0, currency, 2, false);
+      return rawReason
+        .replace(/\$200,000/g, thresholdText)
+        .replace(/\$0\.00/g, zeroText);
+    }
+
+    function setCurrency(currency) {
+      const selected = currency === 'LKR' ? 'LKR' : 'USD';
+      try {
+        window.localStorage.setItem(CURRENCY_STORAGE_KEY, selected);
+      } catch (e) {
+        // Ignore storage restrictions
+      }
+
+      const activeClasses = ['bg-white', 'text-slate-900', 'shadow-sm'];
+      const inactiveClasses = ['text-slate-500', 'hover:text-slate-900'];
+      const usdBtn = document.getElementById('currency-btn-usd');
+      const lkrBtn = document.getElementById('currency-btn-lkr');
+
+      if (usdBtn && lkrBtn) {
+        const isLkr = selected === 'LKR';
+        usdBtn.setAttribute('aria-pressed', String(!isLkr));
+        lkrBtn.setAttribute('aria-pressed', String(isLkr));
+        if (isLkr) {
+          lkrBtn.classList.add(...activeClasses);
+          lkrBtn.classList.remove(...inactiveClasses);
+          usdBtn.classList.remove(...activeClasses);
+          usdBtn.classList.add(...inactiveClasses);
+        } else {
+          usdBtn.classList.add(...activeClasses);
+          usdBtn.classList.remove(...inactiveClasses);
+          lkrBtn.classList.remove(...activeClasses);
+          lkrBtn.classList.add(...inactiveClasses);
+        }
+      }
+
+      document.querySelectorAll('[data-money]').forEach((el) => {
+        const raw = el.getAttribute('data-money');
+        const decimalsAttr = el.getAttribute('data-decimals');
+        const decimals = decimalsAttr !== null ? Number(decimalsAttr) : 2;
+        const signed = el.getAttribute('data-signed') === 'true';
+        el.textContent = formatCurrencyValue(raw, selected, decimals, signed);
+      });
+
+      document.querySelectorAll('[data-risk-reason]').forEach((el) => {
+        const rawReason = el.getAttribute('data-risk-reason') || '';
+        el.textContent = formatRiskReasonText(rawReason, selected);
+      });
+    }
+
+    (function initCurrency() {
+      let saved = 'USD';
+      try {
+        saved = window.localStorage.getItem(CURRENCY_STORAGE_KEY) || 'USD';
+      } catch (e) {
+        saved = 'USD';
+      }
+      setCurrency(saved);
+    })();
+
+    function switchTab(tabName) {
+      const activeClasses = ['border-slate-900', 'text-slate-900'];
+      const inactiveClasses = ['border-transparent', 'text-slate-500', 'hover:text-slate-800', 'hover:border-slate-300'];
+
+      TAB_NAMES.forEach((name) => {
+        const panel = document.getElementById(`tab-panel-${name}`);
+        const btn = document.getElementById(`tab-btn-${name}`);
+        const isActive = name === tabName;
+        if (panel) panel.classList.toggle('hidden', !isActive);
+        if (btn) {
+          if (isActive) {
+            btn.classList.add(...activeClasses);
+            btn.classList.remove(...inactiveClasses);
+          } else {
+            btn.classList.remove(...activeClasses);
+            btn.classList.add(...inactiveClasses);
+          }
+        }
+      });
+
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set('tab', tabName);
+        if (tabName !== 'audit') {
+          url.searchParams.delete('status');
+        }
+        window.history.replaceState({}, '', url.toString());
+      } catch (e) {
+        // Ignore history API errors
+      }
+    }
+
+    function applyPreset(presetKey) {
+      const preset = PRESETS[presetKey];
+      if (!preset) return;
+
+      FIELD_IDS.forEach((fieldId) => {
+        const el = document.getElementById(fieldId);
+        if (!el) return;
+        el.value = preset[fieldId];
+        el.classList.remove('field-flash');
+        void el.offsetWidth;
+        el.classList.add('field-flash');
+      });
+    }
+
+    function clearForm() {
+      FIELD_IDS.forEach((fieldId) => {
+        const el = document.getElementById(fieldId);
+        if (!el) return;
+        if (fieldId === 'type') {
+          el.value = 'PAYMENT';
+        } else {
+          el.value = '';
+        }
+      });
+    }
+
+    // Batch CSV file dropzone & selection UX
+    const fileInput = document.getElementById('csv-file-input');
+    const fileLabel = document.getElementById('selected-file-label');
+    const dropzone = document.getElementById('csv-dropzone');
+    const batchForm = document.getElementById('batch-upload-form');
+    const batchSubmitBtn = document.getElementById('run-batch-audit-btn');
+
+    function updateSelectedFile(file) {
+      if (!file) return;
+      const sizeKb = (file.size / 1024).toFixed(1);
+      fileLabel.innerHTML = `<span class="font-semibold text-slate-900">${file.name}</span> (${sizeKb} KB) ready for audit`;
+    }
+
+    if (fileInput) {
+      fileInput.addEventListener('change', () => {
+        if (fileInput.files && fileInput.files.length > 0) {
+          updateSelectedFile(fileInput.files[0]);
+        }
+      });
+    }
+
+    if (dropzone) {
+      ['dragenter', 'dragover'].forEach((evt) => {
+        dropzone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          dropzone.classList.add('border-slate-900', 'bg-slate-100/80');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach((evt) => {
+        dropzone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          dropzone.classList.remove('border-slate-900', 'bg-slate-100/80');
+        });
+      });
+
+      dropzone.addEventListener('drop', (e) => {
+        const files = e.dataTransfer && e.dataTransfer.files;
+        if (files && files.length > 0) {
+          fileInput.files = files;
+          updateSelectedFile(files[0]);
+        }
+      });
+    }
+
+    if (batchForm && batchSubmitBtn) {
+      batchForm.addEventListener('submit', () => {
+        batchSubmitBtn.disabled = true;
+        batchSubmitBtn.classList.add('opacity-75', 'cursor-wait');
+        const labelSpan = batchSubmitBtn.querySelector('span');
+        if (labelSpan) labelSpan.textContent = 'Scanning CSV...';
+      });
+    }
+  </script>
+</body>
+</html>

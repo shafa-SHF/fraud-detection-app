@@ -1,5 +1,15 @@
-streamlit
-scikit-learn
+# Web framework & ASGI server
+fastapi
+uvicorn
+jinja2
+python-multipart
+pydantic
+
+# Machine learning & data processing
 joblib
+numpy
 pandas
-huggingface_hub
+scikit-learn
+
+# Testing
+pytest
