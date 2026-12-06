@@ -4,6 +4,14 @@
 
 ---
 
+## Interface Preview
+
+![PayGuard Risk Center Dashboard](assets/payguard-dashboard.png)
+
+*PayGuard Risk Center showing the Transaction Screening form, interactive AI Risk Score Threshold slider (`10%–90%`, default `30%`), `USD ($)` / `LKR (Rs)` currency switcher, instant **APPROVED / BLOCKED** security receipt, and live fraud analytics.*
+
+---
+
 ## Project Overview & Real-World Purpose
 
 Mobile money networks process millions of transfers where fraudulent activity—typically unauthorized account takeovers that drain a victim's balance via `TRANSFER` and `CASH_OUT` rails—is extremely rare (**0.12%** of transactions) yet financially devastating.
@@ -151,6 +159,8 @@ fraud-application/
 ├── main.py                  # FastAPI backend, ML inference (30% default cutoff), batch CSV engine, SQLite audit store
 ├── templates/
 │   └── index.html           # PayGuard Risk Center UI (Tailwind CSS, 3 tabs, USD/LKR switcher, threshold slider)
+├── assets/
+│   └── payguard-dashboard.png # Dashboard screenshot displayed in README Interface Preview
 ├── fraud_model.joblib       # Trained RandomForestClassifier (100 trees, 1.86 MB)
 ├── encoder.joblib           # Fitted LabelEncoder for 5 PaySim transaction channels (523 B)
 ├── test_app.py              # Automated pytest suite (26 tests covering inference, 422 validation, CSV, SQLite, thresholds)
